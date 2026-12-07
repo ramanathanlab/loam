@@ -27,6 +27,9 @@ pinning one tile with `ZE_AFFINITY_MASK=<int>` — a plain integer (`4.0` hides 
 | Literature | [fetch-literature](fetch-literature/SKILL.md) | (none) | `systems: all`; `requests` against PubMed and Europe PMC |
 | RAG | [rag-build-index](rag-build-index/SKILL.md) | (none) | `systems: all`; faiss + an Arrow dataset in one row order |
 | RAG | [rag-query](rag-query/SKILL.md) | (none) | `systems: all`; needs an endpoint from `LOAM_INFERENCE_JSON` |
+| Knowledge Graph | [kg-typed-construction](kg-typed-construction/SKILL.md) | kg-memory-system | `systems: all`; run `scripts/setup.sh` first; builds the graph from PubMed/Europe PMC, needs `LOAM_API_KEY` |
+| Knowledge Graph | [kg-memory](kg-memory/SKILL.md) | kg-memory-system | `systems: all`; shares the checkout with `kg-typed-construction`; graph lives in `<experiment>/kg` |
+| Visualization | [visualization](visualization/SKILL.md) | visualization | `systems: all`; run `scripts/setup.sh` first; reads a finished experiment, no GPU |
 
 `rfdiffusion3` and `rfd4-proteina` are both working backbone generators — see TOOL_SELECTION.md for
 which to pick.
