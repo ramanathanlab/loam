@@ -1,0 +1,4 @@
+numpy>=1.24
+biotite>=1.0
+mdtraj>=1.9
+pymol-open-source>=3.0
