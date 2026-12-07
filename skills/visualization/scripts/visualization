@@ -1,0 +1,5 @@
+#!/bin/bash
+# usage: visualization <experiment_dir> <out_dir> [--title "..."]   (follows symlinks; uses the venv at $LOAM_SOFTWARE_ROOT/visualization/.venv)
+D="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"; ROOT="${LOAM_SOFTWARE_ROOT:-$HOME/.local/share/loam}"; PY="$ROOT/visualization/.venv/bin/python"
+[ -x "$PY" ] || { echo "not set up: run $D/setup.sh" >&2; exit 2; }
+exec "$PY" -I "$D/build_dashboard.py" "$@"

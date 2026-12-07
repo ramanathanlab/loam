@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign dashboard</title>
+<style>
+:root{--surface:#fcfcfb;--card:#ffffff;--ink:#0b0b0b;--ink2:#52514e;--muted:#b9b8b2;--grid:#e4e3df;--blue:#2a78d6;--orange:#eb6834;--aqua:#1baf7a;--yellow:#eda100;--violet:#6250d6;--red:#e34948;--green:#008300}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--surface);color:var(--ink)}
+header{padding:14px 22px 0;border-bottom:1px solid var(--grid);background:var(--card);position:sticky;top:0;z-index:20}
+h1{font-size:18px;margin:0}.sub{color:var(--ink2);font-size:12px;margin:2px 0 8px}
+nav{display:flex;gap:2px}nav button{border:0;background:none;padding:9px 16px;font:inherit;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--blue);font-weight:600}nav button:hover{color:var(--ink)}
+main{padding:16px 22px 40px;max-width:1500px;margin:auto}.tab{display:none}.tab.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:10px 14px}.kpi b{font-size:24px;display:block;line-height:1.1}.kpi span{font-size:11.5px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:12px 14px;margin-bottom:14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:13px;letter-spacing:.2px}.card h3 small{font-weight:400;color:var(--ink2)}
+svg text{font-family:inherit;fill:var(--ink2)}.lab{font-size:11px}.axis line,.axis path{stroke:var(--muted)}.gridl{stroke:var(--grid)}
+#tip{position:fixed;pointer-events:none;background:#111;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;max-width:340px;z-index:99;display:none;white-space:pre-wrap}
+.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;margin:0 3px 2px 0;border:1px solid var(--grid);background:#f3f2ee;color:var(--ink2)}
+.b-ledger,.b-supported{background:#e3f5ee;border-color:#9bd9bf;color:#0a6b49}.b-dropped,.b-crashed,.b-rejected{background:#fde8e6;border-color:#f2b3ae;color:#a02a24}
+.b-unverifiable,.b-blocked,.b-inconclusive{background:#fff3da;border-color:#ecd091;color:#7a5600}.b-contradicts,.b-contradicted{background:#fde8e6;border-color:#f2b3ae;color:#a02a24}
+.b-supports{background:#e3f5ee;border-color:#9bd9bf;color:#0a6b49}
+.row{display:flex;gap:14px}.side{width:310px;flex:none;max-height:760px;overflow:auto}.stage{flex:1;min-width:0}
+.item{padding:6px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent;font-size:12.5px}.item:hover{background:#f3f2ee}.item.on{background:#e9f1fb;border-color:#b9d2f1}
+.item .bar{height:4px;background:var(--grid);border-radius:2px;margin-top:3px}.item .bar i{display:block;height:4px;background:var(--blue);border-radius:2px}
+.item small{color:var(--ink2)}.sect{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);margin:10px 0 3px}
+#viewer{width:100%;height:540px;position:relative;border:1px solid var(--grid);border-radius:8px;background:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.ctl button,.ctl select,.btn{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--muted);background:#fff;border-radius:6px;cursor:pointer;color:var(--ink);text-decoration:none}
+.ctl button:hover,.btn:hover{background:#f3f2ee}.ctl button.on{background:#e9f1fb;border-color:var(--blue)}
+.pre{background:#f6f5f1;border:1px solid var(--grid);border-radius:6px;padding:8px;font:11.5px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:240px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--grid);padding:4px 8px;text-align:left;vertical-align:top}th{color:var(--ink2);font-weight:600;font-size:11.5px;cursor:default}
+.tl-wrap{overflow-x:auto}.drawer{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto}
+details{margin:6px 0}summary{cursor:pointer;color:var(--ink2);font-size:12.5px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:4px 0 8px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sub2{display:flex;gap:4px;margin:0 0 10px}.sub2 button{border:1px solid var(--grid);background:#fff;padding:5px 12px;border-radius:14px;cursor:pointer;font:inherit;font-size:12.5px;color:var(--ink2)}.sub2 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.imgs img{max-width:100%;border:1px solid var(--grid);border-radius:6px}.hint{color:var(--ink2);font-size:12px}
+</style></head><body>
+<div id="tip"></div>
+<header><h1 id="title"></h1><div class="sub" id="subtitle"></div>
+<nav id="nav"><button data-t="over" class="on">Overview</button><button data-t="struct">Structures 3D</button><button data-t="md">Molecular dynamics</button><button data-t="kg">Knowledge graph</button><button data-t="trace">Agent trace</button></nav></header>
+<main>
+<section class="tab on" id="t-over"></section>
+<section class="tab" id="t-struct"></section>
+<section class="tab" id="t-md"></section>
+<section class="tab" id="t-kg"></section>
+<section class="tab" id="t-trace"></section>
+</main>
+<script>__3DMOL__</script>
+<script>const DATA=__DATA__;</script>
+<script>
+const D=DATA.D,S=DATA.S,RND=DATA.RENDERS||{};
+const C={blue:'#2a78d6',orange:'#eb6834',aqua:'#1baf7a',yellow:'#eda100',violet:'#6250d6',grey:'#b9b8b2',ink2:'#52514e'};
+const SK={'diffusion':C.blue,'inverse-folding':C.orange,'folding':C.aqua,'md-simulation':C.yellow,'kg-typed-construction':C.violet,'kg-memory':'#e87ba4','data':'#8d8c86','analysis':'#d3d2cc'};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x==='html')e.innerHTML=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v!==null&&v!==undefined)e.setAttribute(x,v)}for(const c of k.flat())if(c!==null&&c!==undefined)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const NS='http://www.w3.org/2000/svg';function sv(t,a={},...k){const e=document.createElementNS(NS,t);for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v)}for(const c of k.flat())if(c!==null&&c!==undefined)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const tip=$('#tip');function tipOn(e,t){tip.textContent=t;tip.style.display='block';tipMove(e)}function tipMove(e){const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';tip.style.top=(e.clientY+14)+'px'}function tipOff(){tip.style.display='none'}
+function hov(el,t){el.addEventListener('mousemove',e=>tipOn(e,typeof t==='function'?t():t));el.addEventListener('mouseleave',tipOff);return el}
+const H={};D.hypotheses.forEach(x=>H[x.id]=x);const short=id=>(H[id]||{short:id.slice(0,6)}).short;
+const fmtT=s=>{const d=new Date(s*1000);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+const dur=r=>r.closed&&r.opened?((r.closed-r.opened)/60):0;
+const sn=n=>n.replace(/^(\w+?)_\1/,'$1').replace('_0_model_',' m');const trunc=(s,n)=>s&&s.length>n?s.slice(0,n-1)+'…':(s||'');
+const GROUPS=[...new Set(D.candidates.map(c=>c.group))].sort((a,b)=>D.candidates.filter(c=>c.group===b).length-D.candidates.filter(c=>c.group===a).length),GPAL=[C.blue,C.orange,C.aqua,C.violet,C.yellow,'#e87ba4'];
+const gcol=g=>{const i=GROUPS.indexOf(g);return i>=0&&i<GPAL.length?GPAL[i]:C.grey};
+function badge(t,cls){return h('span',{class:'badge b-'+(cls||t)},t)}
+/* ---------- tabs ---------- */
+function showTab(t){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));if(t==='struct'&&viewer)viewer.resize();location.hash=t}
+$$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+/* ---------- header ---------- */
+const t0=Math.min(...D.hypotheses.map(x=>x.created)),t1=Math.max(...D.runs.map(r=>r.closed||r.opened||0));
+$('#title').textContent=D.title;$('#subtitle').textContent=`${D.root} · ${new Date(t0*1000).toLocaleString()} → ${new Date(t1*1000).toLocaleTimeString()} (${((t1-t0)/60).toFixed(0)} min) · generated ${D.generated}`;
+/* ---------- OVERVIEW ---------- */
+const claims=D.rounds.flatMap(r=>r.threads.flatMap(t=>t.claims.map(c=>({...c,hid:t.hid,round:r.round}))));
+const nLedger=claims.filter(c=>c.status==='ledger').length,nDrop=claims.filter(c=>c.status==='dropped').length;
+const best=D.candidates[0];
+(function overview(){const el=$('#t-over');
+ const k=[[D.hypotheses.length,`hypotheses (${D.hypotheses.filter(x=>x.validated).length} validated)`],[D.runs.length,`code-generator runs (${D.runs.filter(r=>r.state!=='executed').length} failed)`],[D.counts.designs,'RFDiffusion3 backbones'],[D.counts.mpnn_seqs,'ProteinMPNN sequences'],[D.counts.folds,'ESMFold2 complexes'],[D.counts.md,'MD + MM-GBSA runs'],[best?best.ipTM.toFixed(2):'–','best ipTM'],[`${nLedger}/${claims.length}`,'claims in ledger']].concat(D.kg&&D.kg.graphs.length?[[D.kg.graphs.reduce((a,g)=>a+g.papers,0),'KG literature papers'],[D.kg.graphs.reduce((a,g)=>a+g.edges,0),'KG edges (typed + concepts)']]:[]);
+ el.append(h('div',{class:'kpis'},k.map(([a,b])=>h('div',{class:'kpi'},h('b',{},a),h('span',{},b)))));
+ const g=h('div',{class:'grid2'});el.append(g);
+ /* funnel */
+ const f=[['Hypotheses',D.hypotheses.length,'#8d8c86']].concat(D.kg&&D.kg.graphs.length?[['KG papers',D.kg.graphs.reduce((a,g)=>a+g.papers,0),C.violet],['KG edges',D.kg.graphs.reduce((a,g)=>a+g.edges,0),'#e87ba4']]:[]).concat([['RFD3 backbones',D.counts.designs,C.blue],['MPNN sequences',D.counts.mpnn_seqs,C.orange],['ESMFold2 complexes',D.counts.folds,C.aqua],['MD + MM-GBSA',D.counts.md,C.yellow]]);
+ const W=560,rowh=34,mx=Math.log10(Math.max(...f.map(x=>x[1]))+1);const s1=sv('svg',{viewBox:`0 0 ${W} ${f.length*rowh+8}`,width:'100%'});
+ f.forEach(([n,v,c],i)=>{const w=Math.max(4,(Math.log10(v+1)/mx)*(W-230));const y=i*rowh+4;s1.append(sv('text',{x:0,y:y+19,class:'lab'},n));const r=sv('rect',{x:140,y,width:w,height:24,rx:4,fill:c});hov(r,`${n}: ${v}`);s1.append(r,sv('text',{x:146+w,y:y+17,class:'lab',style:'font-weight:600'},v))});
+ g.append(h('div',{class:'card'},h('h3',{},'Design funnel ',h('small',{},'(log scale; counts of real artifacts)')),s1));
+ /* tournament */
+ const hs=[...D.hypotheses].sort((a,b)=>b.elo-a.elo),eh=36,s2=sv('svg',{viewBox:`0 0 560 ${hs.length*eh+8}`,width:'100%'});
+ hs.forEach((x,i)=>{const y=i*eh+4,w=(x.elo-1100)/(Math.max(...hs.map(z=>z.elo))-1100)*340;s2.append(sv('text',{x:0,y:y+17,class:'lab',style:'font-family:monospace'},x.short));
+  const r=sv('rect',{x:52,y:y+3,width:w,height:20,rx:4,fill:x.validated?C.blue:C.grey,style:'cursor:pointer',onclick:()=>{showTab('trace');selectHyp(x.id)}});hov(r,()=>`${x.short}  Elo ${x.elo}  (${x.wins}W/${x.losses}L recorded)\n${trunc(x.summary,160)}\n${x.validated?'validated in round '+x.round:'never validated'} · click for trace`);
+  s2.append(r,sv('text',{x:58+w,y:y+17,class:'lab',style:'font-weight:600'},x.elo.toFixed(0)))});
+ g.append(h('div',{class:'card'},h('h3',{},'Jnana tournament ',h('small',{},'(blue = sent to a validator; click → agent trace)')),s2));
+ /* scatter */
+ const sw=560,sh=330,m={l:44,r:14,t:10,b:36},s3=sv('svg',{viewBox:`0 0 ${sw} ${sh}`,width:'100%'});const X=v=>m.l+v*(sw-m.l-m.r),Y=v=>sh-m.b-v*(sh-m.t-m.b);
+ [0,.2,.4,.6,.8,1].forEach(t=>{s3.append(sv('line',{x1:m.l,x2:sw-m.r,y1:Y(t),y2:Y(t),class:'gridl'}),sv('text',{x:m.l-6,y:Y(t)+4,class:'lab','text-anchor':'end'},t),sv('text',{x:X(t),y:sh-m.b+16,class:'lab','text-anchor':'middle'},t))});
+ s3.append(sv('text',{x:sw/2,y:sh-4,class:'lab','text-anchor':'middle'},'ipTM (interface confidence)'),sv('text',{x:12,y:sh/2,class:'lab',transform:`rotate(-90 12 ${sh/2})`,'text-anchor':'middle'},'mean pLDDT'));
+ D.candidates.forEach(c=>{const col=gcol(c.group);const dot=sv('circle',{cx:X(c.ipTM),cy:Y(c.pLDDT),r:c.sid?5.5:3.6,fill:col,stroke:'#fff','stroke-width':1,'fill-opacity':.8,style:c.sid?'cursor:pointer':''});
+  hov(dot,`${sn(c.name)}\nipTM ${c.ipTM}  pLDDT ${c.pLDDT}\ngroup ${c.group} · hyp ${c.hid?short(c.hid):'?'}${c.sid?'\nclick → 3D':''}`);if(c.sid)dot.addEventListener('click',()=>{showTab('struct');pickStruct(c.sid)});s3.append(dot)});
+ g.append(h('div',{class:'card'},h('h3',{},'Co-folding scores ',h('small',{},`(${D.candidates.length} unique complexes; larger dots have a 3D model)`)),s3,
+  h('div',{class:'legend'},GROUPS.slice(0,GPAL.length).map((g,i)=>[g,GPAL[i]]).concat(GROUPS.length>GPAL.length?[['other groups',C.grey]]:[]).map(([n,c])=>h('span',{},h('i',{style:`background:${c}`}),n)),null)));
+ /* findings */
+ const dec=D.rounds.flatMap(r=>r.threads.map(t=>({...t,round:r.round})));const fl=[];
+ if(best)fl.push(`<b>${D.counts.folds}</b> complexes folded; top ipTM <b>${best.ipTM.toFixed(2)}</b> (${sn(best.name)}).`);
+ dec.forEach(t=>fl.push(`Hypothesis <b>${short(t.hid)}</b> (round ${t.round}): <span class="badge b-${t.outcome||'blocked'}">${t.outcome||'no report (validator did not finish)'}</span> ${t.claims.filter(c=>c.status==='ledger').length}/${t.claims.length} claims reached the ledger${t.claims.some(c=>c.status==='dropped')?`, ${t.claims.filter(c=>c.status==='dropped').length} dropped after review`:''}.`));
+ D.md.forEach(m=>fl.push(`MD <b>${m.name}</b>: binder RMSD ${m.rmsd_mean.toFixed(2)} Å (${m.stable?'stable':'unstable'}), MM-GBSA ${m.terms['DELTA TOTAL'][0].toFixed(1)} ± ${m.terms['DELTA TOTAL'][2].toFixed(1)} kcal/mol (${m.rmsd.length} ps; relative only).`));
+ g.append(h('div',{class:'card'},h('h3',{},'Computed from the data'),h('ul',{style:'margin:0;padding-left:18px'},fl.map(x=>h('li',{style:'margin-bottom:6px',html:x})))));
+})();
+/* ---------- STRUCTURES ---------- */
+let viewer=null,curSid=null,style={color:'chain',iface:true,tsticks:false,surface:false,spin:false},showImg=false;
+function pickStruct(sid){curSid=sid;$$('#slist .item').forEach(i=>{const on=i.dataset.sid===sid;i.classList.toggle('on',on);if(on)i.scrollIntoView({block:'nearest'})});drawStruct()}
+(function structures(){const el=$('#t-struct');
+ const items=[];D.candidates.filter(c=>c.sid).forEach(c=>items.push({sid:c.sid,kind:'ESMFold2 complex',name:sn(c.name),sub:`ipTM ${c.ipTM.toFixed(2)} · pLDDT ${c.pLDDT.toFixed(2)} · ${c.binder_len} aa binder · ${c.n_iface} interface res · hyp ${c.hid?short(c.hid):''}`,frac:c.ipTM}));
+ D.designs.forEach(d=>items.push({sid:d.sid,kind:'RFDiffusion3 backbone',name:sn(d.name),sub:`${d.binder_len} aa binder · ${d.n_iface} interface res · hyp ${short(d.hid)} (${d.n} designs)`,frac:null}));
+ D.md.forEach(m=>items.push({sid:m.sid,kind:'MD trajectory',name:m.name,sub:`${S[m.sid].frames} frames · RMSD ${m.rmsd_mean.toFixed(2)} Å`,frac:null}));
+ const list=h('div',{class:'side card',id:'slist'});['ESMFold2 complex','RFDiffusion3 backbone','MD trajectory'].forEach(k=>{list.append(h('div',{class:'sect'},{'ESMFold2 complex':'ESMFold2 complexes','RFDiffusion3 backbone':'RFDiffusion3 backbones','MD trajectory':'MD trajectories'}[k]));items.filter(i=>i.kind===k).forEach(i=>list.append(h('div',{class:'item','data-sid':i.sid,onclick:()=>pickStruct(i.sid)},h('div',{},i.name),h('small',{},i.sub),i.frac!==null?h('div',{class:'bar'},h('i',{style:`width:${i.frac*100}%`})):null)))});
+ const stage=h('div',{class:'stage'},h('div',{class:'card'},h('h3',{id:'stitle'},''),h('div',{class:'ctl',id:'sctl'}),h('div',{id:'viewer'}),h('div',{id:'simg',class:'imgs'}),h('div',{id:'sinfo',class:'hint',style:'margin-top:8px'})));
+ el.append(h('div',{class:'row'},list,stage));
+ const ctl=$('#sctl');const mk=(t,fn,id)=>{const b=h('button',{id,onclick:()=>fn(b)},t);ctl.append(b);return b};
+ const sel=h('select',{onchange:e=>{style.color=e.target.value;drawStruct()}},['chain','plddt','spectrum'].map(v=>h('option',{value:v},{chain:'color: binder vs target',plddt:'color: pLDDT / B-factor',spectrum:'color: residue index'}[v])));ctl.append(sel);
+ mk('binder interface sticks',b=>{style.iface=!style.iface;b.classList.toggle('on',style.iface);drawStruct()},'bif').classList.add('on');
+ mk('target contact lines',b=>{style.tsticks=!style.tsticks;b.classList.toggle('on',style.tsticks);drawStruct()});
+ mk('target surface',b=>{style.surface=!style.surface;b.classList.toggle('on',style.surface);drawStruct()});
+ mk('spin',b=>{style.spin=!style.spin;b.classList.toggle('on',style.spin);viewer.spin(style.spin)});
+ mk('PyMOL ray-traced view',b=>{showImg=!showImg;b.classList.toggle('on',showImg);drawStruct()},'bimg');
+ mk('reset view',()=>{viewer.zoomTo();viewer.render()});
+ viewer=$3Dmol.createViewer($('#viewer'),{backgroundColor:'white'});
+ const first=items.find(i=>i.kind==='ESMFold2 complex')||items[0];if(first)pickStruct(first.sid);
+})();
+function drawStruct(){const s=S[curSid];if(!s)return;const tgtCh=s.target;const b=s.binder;
+ $('#stitle').textContent=`${s.title} — ${s.kind}`;viewer.removeAllModels();viewer.removeAllSurfaces();viewer.spin(false);
+ if(s.frames)viewer.addModelsAsFrames(s.pdb,'pdb');else viewer.addModel(s.pdb,'pdb');
+ const bsel={chain:b},tsel=tgtCh?{chain:tgtCh}:{not:true,chain:b};const T={invert:true,chain:b};
+ const plddt=a=>{const v=a.b;return v>=90?'#1f5fb4':v>=70?'#6ea8e6':v>=50?'#f2c46d':'#eb6834'};
+ const mode=(style.color==='plddt'&&!(s.kind.startsWith('ESM')))?'chain':style.color;
+ if(mode==='chain'){viewer.setStyle({chain:b},{cartoon:{color:C.blue}});viewer.setStyle({chain:b,invert:true},{cartoon:{color:'#b9b8b2'}})}
+ else if(mode==='plddt'){viewer.setStyle({},{cartoon:{colorfunc:plddt}})}
+ else{viewer.setStyle({},{cartoon:{color:'spectrum'}})}
+ if(style.iface&&s.iface_binder&&s.iface_binder.length){viewer.addStyle({chain:b,resi:s.iface_binder},{stick:{radius:.17,colorscheme:'orangeCarbon'}});if(style.tsticks&&s.iface_target)viewer.addStyle({chain:b,invert:true,resi:s.iface_target},{line:{colorscheme:'grayCarbon'}})}
+ if(style.surface)viewer.addSurface($3Dmol.SurfaceType.VDW,{opacity:.55,color:'#b9b8b2'},{chain:b,invert:true});
+ viewer.zoomTo();viewer.render();if(s.frames){viewer.animate({interval:120,loop:'forward',reps:0});}
+ const im=RND[curSid]||{};const box=$('#simg');box.innerHTML='';$('#viewer').style.display=showImg&&im.complex?'none':'block';
+ if(showImg){if(im.complex){box.append(h('div',{class:'hint'},'PyMOL 3 ray-traced renders (static). Binder blue, target grey, interface residues as sticks; right: coloured by pLDDT.'),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('img',{src:im.complex,style:'width:49%'}),im.plddt?h('img',{src:im.plddt,style:'width:49%'}):null))}else box.append(h('div',{class:'hint'},'No ray-traced render for this entry.'))}
+ const ex=`exports/${curSid}`;$('#sinfo').innerHTML='';$('#sinfo').append(h('div',{},'Download: ',h('a',{class:'btn',href:ex+'.pdb',download:''},'PDB'),' ',h('a',{class:'btn',href:ex+'.pse'},'PyMOL .pse'),h('span',{class:'hint'},'  (links work when this file stays next to its exports/ folder)')),
+  s.iface_binder?h('div',{style:'margin-top:6px'},`Interface (binder heavy atoms within 4.5 Å of target): ${s.iface_binder.length} binder residues, ${s.iface_target.length} target residues. Click-drag to rotate, scroll to zoom, right-drag to pan.`):h('div',{style:'margin-top:6px'},s.frames?'Animated trajectory (every 5 ps, target-aligned backbone). Receptor grey, binder blue.':''))}
+/* ---------- MD ---------- */
+(function md(){const el=$('#t-md');if(!D.md.length){el.append(h('div',{class:'card'},'No MD runs found.'));return}
+ D.md.forEach(m=>{const card=h('div',{class:'card'});const t=m.terms,tot=t['DELTA TOTAL'];
+  card.append(h('h3',{},`${m.name} `,h('small',{},`· hyp ${short(m.hid)} · ${m.atoms.toLocaleString()} solute atoms · OpenMM · ${m.path}`)),
+   h('div',{style:'display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap'},h('span',{class:'badge b-'+(m.stable?'ledger':'dropped')},`binder RMSD ${m.rmsd_mean.toFixed(2)} Å → ${m.stable?'STABLE':'UNSTABLE'} (cutoff 5 Å)`),h('span',{class:'badge'},`MM-GBSA ΔG ${tot[0].toFixed(1)} ± ${tot[2].toFixed(1)} kcal/mol (relative screen only)`),h('button',{class:'btn',onclick:()=>{showTab('struct');pickStruct(m.sid)}},'▶ play trajectory in 3D')));
+  const g=h('div',{class:'grid2',style:'grid-template-columns:1.3fr 1fr 1fr'});
+  const line=(vals,xs,col,ylab,ymin,ymax,ref)=>{const w=420,hh=220,mm={l:42,r:10,t:10,b:30},s=sv('svg',{viewBox:`0 0 ${w} ${hh}`,width:'100%'});const x0=xs[0],x1=xs[xs.length-1];const X=v=>mm.l+(v-x0)/(x1-x0)*(w-mm.l-mm.r),Y=v=>hh-mm.b-(v-ymin)/(ymax-ymin)*(hh-mm.t-mm.b);
+   for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4;s.append(sv('line',{x1:mm.l,x2:w-mm.r,y1:Y(v),y2:Y(v),class:'gridl'}),sv('text',{x:mm.l-5,y:Y(v)+4,class:'lab','text-anchor':'end'},v.toFixed(ymax>50?0:1)))}
+   [0,.25,.5,.75,1].forEach(f=>{const v=x0+(x1-x0)*f;s.append(sv('text',{x:X(v),y:hh-12,class:'lab','text-anchor':'middle'},v.toFixed(0)))});s.append(sv('text',{x:w/2,y:hh-1,class:'lab','text-anchor':'middle'},'time (ps)'),sv('text',{x:10,y:hh/2,class:'lab',transform:`rotate(-90 10 ${hh/2})`,'text-anchor':'middle'},ylab));
+   if(ref)s.append(sv('line',{x1:mm.l,x2:w-mm.r,y1:Y(ref),y2:Y(ref),stroke:C.orange,'stroke-dasharray':'4 3'}),sv('text',{x:w-mm.r,y:Y(ref)-4,class:'lab','text-anchor':'end'},ref+' Å stability cutoff'));
+   s.append(sv('path',{d:vals.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':1.8}));
+   const cross=sv('line',{y1:mm.t,y2:hh-mm.b,stroke:'#999',style:'display:none'});s.append(cross);const ov=sv('rect',{x:mm.l,y:mm.t,width:w-mm.l-mm.r,height:hh-mm.t-mm.b,fill:'transparent'});
+   ov.addEventListener('mousemove',e=>{const r=s.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*w;const f=(px-mm.l)/(w-mm.l-mm.r);const i=Math.max(0,Math.min(vals.length-1,Math.round(f*(vals.length-1))));cross.setAttribute('x1',X(xs[i]));cross.setAttribute('x2',X(xs[i]));cross.style.display='';tipOn(e,`${ylab}: ${vals[i].toFixed(2)}\nt = ${xs[i].toFixed(0)} ps`)});ov.addEventListener('mouseleave',()=>{cross.style.display='none';tipOff()});s.append(ov);return s};
+  const xs=m.rmsd.map((_,i)=>i);g.append(h('div',{},h('div',{class:'hint'},'Binder backbone RMSD (target-aligned)'),line(m.rmsd,xs,C.blue,'RMSD (Å)',0,Math.max(6,Math.max(...m.rmsd)*1.1),5)));
+  g.append(h('div',{},h('div',{class:'hint'},'Thermostat (sanity check)'),line(m.temp,m.temp_t,C.aqua,'T (K)',280,320)));
+  const ks=['VDWAALS','EEL','EGB','ESURF','DELTA TOTAL'].filter(k=>t[k]),bw=420,bh=220,bm={l:48,r:10,t:10,b:34},mn=Math.min(0,...ks.map(k=>t[k][0]))*1.1,mx=Math.max(0,...ks.map(k=>t[k][0]))*1.1;const sb=sv('svg',{viewBox:`0 0 ${bw} ${bh}`,width:'100%'});const Yb=v=>bh-bm.b-(v-mn)/(mx-mn)*(bh-bm.t-bm.b);
+  sb.append(sv('line',{x1:bm.l,x2:bw-bm.r,y1:Yb(0),y2:Yb(0),stroke:C.ink2}));ks.forEach((k,i)=>{const bwid=(bw-bm.l-bm.r)/ks.length,x=bm.l+i*bwid+8,v=t[k][0];const r=sv('rect',{x,y:Math.min(Yb(0),Yb(v)),width:bwid-16,height:Math.abs(Yb(v)-Yb(0)),rx:3,fill:k==='DELTA TOTAL'?C.orange:C.blue});hov(r,`${k}: ${v.toFixed(1)} ± ${t[k][2].toFixed(1)} kcal/mol (SEM)`);sb.append(r,sv('text',{x:x+(bwid-16)/2,y:bh-16,class:'lab','text-anchor':'middle'},k.replace('DELTA ','Δ').replace('VDWAALS','vdW')),sv('text',{x:x+(bwid-16)/2,y:(v<0?Yb(v)+12:Yb(v)-4),class:'lab','text-anchor':'middle',style:'font-weight:600'},v.toFixed(0)))});
+  g.append(h('div',{},h('div',{class:'hint'},'MM-GBSA terms (kcal/mol, mean ± SEM on hover)'),sb));card.append(g);
+  card.append(h('div',{class:'hint',style:'margin-top:6px'},'Large cancelling EEL/EGB terms are normal for GB end-point methods. Short runs on a predicted complex rank designs only loosely; calibrate against a known complex before reading absolute values, and never quote them as affinities.'));el.append(card)})})();
+/* ---------- KNOWLEDGE GRAPH ---------- */
+(function kgTab(){const el=$('#t-kg');const K=D.kg;
+ if(!K||!K.graphs.length){el.append(h('div',{class:'card'},'No knowledge graph found under <experiment>/kg/graphs. Build one with the kg-typed-construction skill (literature extraction stage).'));return}
+ const hbars=(entries,color,w=520)=>{const mx=Math.max(...entries.map(e=>e[1]),1),rh=22,sv0=sv('svg',{viewBox:`0 0 ${w} ${entries.length*rh+4}`,width:'100%'});entries.forEach(([n,v],i)=>{const y=i*rh+2,bw=Math.max(2,v/mx*(w-250));sv0.append(sv('text',{x:0,y:y+14,class:'lab'},trunc(String(n),30)));const r=sv('rect',{x:175,y:y+2,width:bw,height:16,rx:3,fill:color});hov(r,`${n}: ${v}`);sv0.append(r,sv('text',{x:180+bw,y:y+14,class:'lab',style:'font-weight:600'},v))});return sv0};
+ const pm=id=>{const m=String(id).match(/(\d+)$/);return String(id).startsWith('PMID')&&m?h('a',{href:'https://pubmed.ncbi.nlm.nih.gov/'+m[1]+'/',target:'_blank',style:'color:#2a78d6'},id):h('span',{},id)};
+ const body=h('div',{});el.append(h('div',{class:'ctl',id:'kgsel'}),body);
+ function show(g){body.innerHTML='';
+  const refut=(g.stances&&g.stances.refutes)||0,conn=g.connectivity||{};
+  body.append(h('div',{class:'kpis'},[[g.nodes,'nodes'],[g.edges,'edges'],[g.papers,'cited sources'],[conn.components,'components'],[((conn.largest_component_pct||0)+'%'),'in largest component'],[(conn.is_a_edges||0),'concept (is_a) edges'],[refut,'refutes edges (negative results)'],[((g.low_information_pct||0)+'%'),'low-information edges'],[g.evidence_verified,'quotes verified verbatim']].map(([a,b])=>h('div',{class:'kpi'},h('b',{},a),h('span',{},b)))));
+  body.append(h('div',{class:'card'},h('h3',{},`3D graph: ${g.name} `,h('small',{},'(drag to rotate, scroll to zoom, click a node for its cited edges; node size = degree, colour = trust; generated by kg_visualize.py from kg-memory-system; needs internet to load its 3D libraries)'),' ',h('a',{class:'btn',href:g.html,target:'_blank'},'open full screen')),
+   h('iframe',{src:g.html,style:'width:100%;height:700px;border:1px solid var(--grid);border-radius:8px;background:#0d1117'})));
+  const g2=h('div',{class:'grid2'});body.append(g2);
+  g2.append(h('div',{class:'card'},h('h3',{},'Relations in the store ',h('small',{},'(typed vocabulary; is_a = concept layer)')),hbars(Object.entries(g.relations||{}).sort((a,b)=>b[1]-a[1]).slice(0,16),C.blue)));
+  g2.append(h('div',{class:'card'},h('h3',{},'Stance and trust'),hbars(Object.entries(g.stances||{}).map(([k,v])=>['stance: '+k,v]).concat(Object.entries(g.trust||{}).map(([k,v])=>['trust: '+k,v])),C.aqua),h('div',{class:'hint'},'trust: corroborated = literature edge with a verified quote; llm-plausible = LLM-judged concept (is_a) edges and insights. A graph with zero refutes edges can only confirm.')));
+  g2.append(h('div',{class:'card'},h('h3',{},'Concept fan-out ',h('small',{},`(cap ${g.fanout_cap} entities per concept; larger concepts become gravity wells)`)),hbars(g.fanout.map(c=>[c.concept,c.entities]),'#6250d6')));
+  g2.append(h('div',{class:'card'},h('h3',{},'Most-cited sources ',h('small',{},'(literature edges per paper; links open PubMed)')),h('table',{},g.papers_top.slice(0,12).map(p=>h('tr',{},h('td',{},pm(p.paper_id)),h('td',{},p.edges),h('td',{},trunc(p.title,100)))))));
+  const q=h('input',{type:'text',placeholder:'filter edges: entity, relation, PMID, quote…',style:'padding:5px 8px;border:1px solid var(--muted);border-radius:6px;width:380px;font:inherit'});
+  const tb=h('tbody',{});const render=()=>{const t=q.value.toLowerCase();tb.innerHTML='';g.top_edges.filter(e=>!t||JSON.stringify(e).toLowerCase().includes(t)).slice(0,80).forEach(e=>tb.append(h('tr',{},h('td',{},e.head),h('td',{},badge(e.relation,'unverifiable')),h('td',{},e.tail),h('td',{},badge(e.stance||'?',e.stance==='refutes'?'contradicts':'supports')),h('td',{},pm(e.paper_id)),h('td',{title:e.title},trunc(e.evidence,200),e.verified===true?h('span',{class:'badge b-ledger',style:'margin-left:4px'},'verbatim ✓'):null))))};q.oninput=render;
+  body.append(h('div',{class:'card'},h('h3',{},'Cited edges ',h('small',{},'(literature edges, highest trust first; every edge carries a quote and a handle)')),h('div',{style:'margin-bottom:6px'},q),h('div',{style:'max-height:420px;overflow:auto'},h('table',{},h('thead',{},h('tr',{},['head','relation','tail','stance','source','evidence'].map(x=>h('th',{},x)))),tb))));render();
+  const au=K.audit.filter(a=>!a.graph||a.graph===g.name||a.tool==='kg_graph');
+  const byTool={};au.forEach(a=>{const k=a.tool+' ('+(a.impl==='original'?'memory':'construction')+')';byTool[k]=(byTool[k]||0)+1});
+  const tbl=h('tbody',{});au.slice(-120).reverse().forEach(a=>{const run=D.runs.find(r=>r.hid===a.hid&&r.id===a.run);tbl.append(h('tr',{style:run?'cursor:pointer':'',onclick:()=>{if(run){showTab('trace');selectRun(run)}}},h('td',{},fmtT(a.t)),h('td',{},a.tool),h('td',{},a.impl==='original'?'kg-memory':'kg-typed-construction'),h('td',{},a.hid?short(a.hid)+' · '+a.run:'(manual)'),h('td',{},(a.seconds||0)+' s'),h('td',{title:a.summary},trunc(a.args,90))))});
+  body.append(h('div',{class:'grid2'},h('div',{class:'card'},h('h3',{},'KG tool calls by the agents ',h('small',{},`(${au.length} calls, from the audit log)`)),hbars(Object.entries(byTool).sort((a,b)=>b[1]-a[1]),C.violet)),
+   h('div',{class:'card'},h('h3',{},'Which run used the graph'),h('div',{class:'hint'},'Click a row to open that run in the agent trace.'),h('div',{style:'max-height:300px;overflow:auto'},h('table',{},h('thead',{},h('tr',{},['time','tool','skill','hypothesis · run','took','args'].map(x=>h('th',{},x)))),tbl)))))}
+ if(K.graphs.length>1){const sel=h('select',{onchange:e=>show(K.graphs.find(g=>g.name===e.target.value))},K.graphs.map(g=>h('option',{value:g.name},`${g.name} (${g.papers} papers, ${g.edges} edges)`)));$('#kgsel').append('Graph: ',sel)}
+ show(K.graphs[0]);})();
+/* ---------- AGENT TRACE ---------- */
+let sel=null;const drawer=h('div',{class:'card drawer'},h('div',{class:'hint'},'Click any bar, diamond, phase or lane label in the timeline to see what the agent did.'));
+function setDrawer(...k){drawer.replaceChildren(...k.flat(2).filter(x=>x!==null&&x!==undefined&&x!==false))}
+function selectHyp(id){const x=H[id];if(!x)return;const st=D.rounds.flatMap(r=>r.steering.filter(s=>s.hypothesis_id===id).map(s=>({...s,round:r.round})));
+ const th=D.rounds.flatMap(r=>r.threads.filter(t=>t.hid===id).map(t=>({...t,round:r.round})));
+ setDrawer(h('h3',{},`Hypothesis ${x.short}`,' ',x.validated?badge('validated in round '+x.round,'ledger'):badge('not validated','unverifiable')),h('div',{class:'hint'},`created by ${x.agent} at ${fmtT(x.created)} · Elo ${x.elo} · recorded ${x.wins}W/${x.losses}L`),h('p',{},x.summary),h('details',{},h('summary',{},'full hypothesis text'),h('div',{class:'pre'},x.content)),
+  ...st.map(s=>h('div',{},h('b',{},`Steering (round ${s.round}): `),`priority ${s.priority}, evidence rating ${s.evidence_rating}, uncertainty ${s.uncertainty}, `,badge(s.recommended_action,'unverifiable'))),
+  ...th.map(t=>h('div',{},h('h3',{style:'margin-top:10px'},'Validator outcome (round '+t.round+') ',badge(t.outcome||'no report','blocked'),' score '+t.score),claimsTable(t.claims),h('details',{},h('summary',{},'validator next step'),h('div',{class:'pre'},t.next_step||''))))) }
+function claimsTable(cl){return h('table',{},h('tr',{},h('th',{},'stance'),h('th',{},'claim (as filed)'),h('th',{},'reviewer'),h('th',{},'ledger')),cl.map(c=>h('tr',{},h('td',{},badge(c.stance||'?','supports'===c.stance?'supports':c.stance==='contradicts'?'contradicts':'unverifiable')),h('td',{title:c.source},trunc(c.claim,260),h('div',{class:'hint'},'source: '+trunc(c.source,140))),h('td',{},c.verdict?badge(c.verdict,c.verdict==='accepted'?'ledger':'rejected'):'–',c.checked?h('details',{},h('summary',{},'checked'),h('div',{class:'pre'},c.checked)):null),h('td',{},badge(c.status==='ledger'?'in ledger':c.status==='dropped'?'dropped by reconcile':c.status,c.status)))))}
+function selectRun(r){const th=D.rounds.flatMap(x=>x.threads).find(t=>t.hid===r.hid);const cr=(D.rounds.flatMap(x=>x.threads).flatMap(t=>t.codes).find(c=>c.run_id===r.id&&th&&th.codes.includes(c)))||{};
+ const cl=D.rounds.flatMap(x=>x.threads).filter(t=>t.hid===r.hid).flatMap(t=>t.claims).filter(c=>(c.source||'').includes(r.id));
+ setDrawer(h('h3',{},`Run ${r.id} `,badge(r.state,r.state==='executed'?'ledger':'crashed'),r.skills.map(s=>h('span',{class:'badge',style:`border-color:${SK[s]};color:#222`},s))),h('div',{class:'hint'},`hypothesis ${short(r.hid)} · ${fmtT(r.opened)} → ${fmtT(r.closed||r.opened)} (${dur(r).toFixed(1)} min) · ${r.nfiles} files, ${(r.bytes/1e6).toFixed(1)} MB written`),
+  r.error?h('div',{class:'pre',style:'color:#a02a24'},r.error):null,h('details',{open:''},h('summary',{},'instruction the validator sent to the code generator'),h('div',{class:'pre'},r.instruction)),
+  cr.code?h('details',{},h('summary',{},'code / command reported'),h('div',{class:'pre'},cr.code)):null,cr.result?h('details',{},h('summary',{},'result reported'),h('div',{class:'pre'},cr.result)):null,
+  r.files.length?h('details',{},h('summary',{},`output files (${r.nfiles})`),h('div',{class:'pre'},r.files.slice(0,40).map(f=>`${f[0]}  (${f[1]>1e6?(f[1]/1e6).toFixed(1)+' MB':(f[1]/1e3).toFixed(1)+' kB'})`).join('\n'))):null,
+  cl.length?h('div',{},h('b',{},'Claims citing this run'),claimsTable(cl)):h('div',{class:'hint'},'No claim cites this run directly.'))}
+function selectMatch(m){setDrawer(h('h3',{},'Tournament match at '+fmtT(m.t)),h('div',{},h('b',{},'A: '),`${short(m.a)} — ${trunc(H[m.a].summary,150)}`),h('div',{},h('b',{},'B: '),`${short(m.b)} — ${trunc(H[m.b].summary,150)}`),h('p',{},'Judge picked ',badge((m.winner==='A'?'A '+short(m.a):m.winner==='B'?'B '+short(m.b):m.winner),'ledger')),h('div',{class:'pre'},m.reasoning),
+  h('table',{},h('tr',{},h('th',{},'criterion'),h('th',{},'winner')),m.criteria.map(c=>h('tr',{},h('td',{title:`A: ${c.a}\nB: ${c.b}`},trunc(c.criterion,120)),h('td',{},c.winner)))),m.adv.length?h('div',{},h('b',{},'Winner advantages'),h('ul',{},m.adv.map(a=>h('li',{},a)))):null,m.weak.length?h('div',{},h('b',{},'Loser weaknesses'),h('ul',{},m.weak.map(a=>h('li',{},a)))):null)}
+function selectPhase(p){const r=D.rounds.find(x=>x.round===p.round);setDrawer(h('h3',{},`Round ${p.round}: ${p.phase}`),h('div',{class:'hint'},fmtT(p.t)),
+ p.phase==='tournament'?h('p',{},'Jnana generates new hypotheses and ranks the pool with Swiss-system matches judged by the ranking model; Loam hands the top_k to validators.'):p.phase==='validating'?h('p',{},'One validator per selected hypothesis plans experiments, delegates code to the code generator (which reads the skills and runs the tools), then an independent reviewer checks each claim and reconcile admits provenance-checked claims to the ledger.'):p.phase==='reasoner'?h('p',{},'The reasoner (no tools) synthesises threads + steering into the brief appended to the next round’s goal.'):p.phase==='done'?h('p',{},'Round record written (state/rounds).'):null,
+ (r&&p.phase==='reasoner'&&r.brief)?h('div',{},h('b',{},'Brief written'),h('div',{class:'pre'},r.brief)):null)}
+function timeline(){const lanes=[...new Set(D.runs.map(r=>r.hid))].map(id=>H[id]);const LW=96,PW=1020,rh=34,top=70,Wt=LW+PW+14,Ht=top+(lanes.length)*rh+50;
+ const a=t0-60,b=Math.max(t1,...D.phases.map(p=>p.t))+120;const X=t=>LW+(t-a)/(b-a)*PW;const s=sv('svg',{width:'100%',viewBox:`0 0 ${Wt} ${Ht}`,style:'display:block'});
+ for(let m=0;m<=(b-a)/60;m+=10){const x=X(a+m*60);s.append(sv('line',{x1:x,x2:x,y1:top-14,y2:Ht-30,class:'gridl'}),sv('text',{x,y:Ht-14,class:'lab','text-anchor':'middle'},`+${m} min`))}
+ const ph=[...D.phases].sort((p,q)=>p.t-q.t),PC={tournament:'#8d8c86',validating:C.blue,reasoner:C.violet,done:'#ccc'};
+ s.append(sv('text',{x:4,y:22,class:'lab',style:'font-weight:600'},'Loam phases'));
+ ph.forEach((p,i)=>{const nx=ph[i+1]?ph[i+1].t:p.t+30;if(p.phase==='done')return;const r=sv('rect',{x:X(p.t),y:8,width:Math.max(3,X(nx)-X(p.t)-1),height:22,rx:3,fill:PC[p.phase],style:'cursor:pointer',onclick:()=>selectPhase(p)});hov(r,`round ${p.round}: ${p.phase}\n${fmtT(p.t)}`);s.append(r);if(X(nx)-X(p.t)>60)s.append(sv('text',{x:X(p.t)+5,y:23,class:'lab',style:'fill:#fff;pointer-events:none'},`R${p.round} ${p.phase}`))});
+ s.append(sv('text',{x:4,y:55,class:'lab',style:'font-weight:600'},'Jnana matches'));D.hypotheses.forEach(x=>{const d=sv('circle',{cx:X(x.created),cy:54,r:3,fill:'#8d8c86'});hov(d,`hypothesis ${x.short} generated\n${trunc(x.summary,100)}`);s.append(d)});
+ let ck=0,lastT=-1e9,baseT=0;D.matches.forEach(m=>{if(m.t-lastT>90){ck=0;baseT=m.t}else ck++;lastT=m.t;const x=X(baseT)+ck*13,d=sv('path',{d:`M${x} 47 L${x+6} 54 L${x} 61 L${x-6} 54Z`,fill:C.violet,style:'cursor:pointer',onclick:()=>selectMatch(m)});hov(d,`match: ${short(m.a)} vs ${short(m.b)}\nwinner ${m.winner==='A'?short(m.a):short(m.b)}`);s.append(d)});
+ lanes.forEach((x,i)=>{const y=top+i*rh;s.append(sv('rect',{x:0,y:y-2,width:Wt,height:rh-4,fill:i%2?'#fafaf8':'#f5f4f0',opacity:.7}));const lab=sv('text',{x:4,y:y+18,class:'lab',style:'cursor:pointer;font-weight:600',onclick:()=>selectHyp(x.id)},`${x.short} · R${x.round}`);hov(lab,x.summary);s.append(lab);
+  D.runs.filter(r=>r.hid===x.id).forEach(r=>{const x0=X(r.opened),w=Math.max(4,X(r.closed||r.opened)-x0);const rc=sv('rect',{x:x0,y:y+2,width:w,height:rh-10,rx:4,fill:SK[r.kind]||'#999',stroke:r.state==='executed'?'#fff':C.red,'stroke-width':r.state==='executed'?1:2.5,style:'cursor:pointer',onclick:()=>selectRun(r)});hov(rc,`${r.id} · ${r.kind}${r.skills.length?' ('+r.skills.join('+')+')':''}\n${dur(r).toFixed(1)} min · ${r.state}\n${trunc(r.instruction,160)}`);s.append(rc);if(w>34)s.append(sv('text',{x:x0+4,y:y+18,class:'lab',style:'fill:#fff;pointer-events:none;font-size:10px'},r.id.slice(5)))})});
+ return s}
+const SKILLS_LEG=[['diffusion','RFDiffusion3'],['inverse-folding','ProteinMPNN'],['folding','ESMFold2'],['md-simulation','AmberTools+OpenMM'],['kg-typed-construction','KG literature extraction'],['kg-memory','KG retrieval / memory'],['data','data prep'],['analysis','analysis / checks']];
+let sub='tour';
+function traceTab(){const el=$('#t-trace');el.innerHTML='';
+ el.append(h('div',{class:'row',style:'align-items:flex-start'},h('div',{class:'stage'},
+  h('div',{class:'card'},h('h3',{},'What the agents did, in time order ',h('small',{},'(click anything)')),h('div',{class:'legend'},SKILLS_LEG.map(([k,n])=>h('span',{},h('i',{style:`background:${SK[k]}`}),n)),h('span',{},h('i',{style:'background:#fff;border:2px solid #e34948'}),'crashed run'),h('span',{},'◆ tournament match')),h('div',{class:'tl-wrap'},timeline())),
+  h('div',{class:'sub2',id:'subnav'},[['tour','Tournament'],['claims','Claim ledger'],['rounds','Rounds & steering'],['skills','Skill use']].map(([k,n])=>h('button',{class:sub===k?'on':'',onclick:()=>{sub=k;subView();$$('#subnav button').forEach(b=>b.classList.toggle('on',b.textContent===n))}},n))),h('div',{id:'subview'})),
+  h('div',{style:'width:430px;flex:none'},drawer)));subView()}
+function subView(){const v=$('#subview');v.innerHTML='';
+ if(sub==='tour'){const hs=[...D.hypotheses].sort((a,b)=>b.elo-a.elo);v.append(h('div',{class:'card'},h('h3',{},'Hypotheses ',h('small',{},'(Elo and win/loss as recorded in Jnana’s state)')),h('table',{},h('tr',{},h('th',{},'id'),h('th',{},'Elo'),h('th',{},'W/L'),h('th',{},'validated'),h('th',{},'hypothesis')),hs.map(x=>h('tr',{style:'cursor:pointer',onclick:()=>selectHyp(x.id)},h('td',{},x.short),h('td',{},x.elo.toFixed(0)),h('td',{},`${x.wins}/${x.losses}`),h('td',{},x.validated?'round '+x.round:'–'),h('td',{},trunc(x.summary,170)))))),
+  h('div',{class:'card'},h('h3',{},'Matches ',h('small',{},`(${D.matches.length}; click for the judge’s criteria and reasoning)`)),h('table',{},h('tr',{},h('th',{},'time'),h('th',{},'A'),h('th',{},'B'),h('th',{},'winner'),h('th',{},'reasoning')),D.matches.map(m=>h('tr',{style:'cursor:pointer',onclick:()=>selectMatch(m)},h('td',{},fmtT(m.t)),h('td',{},short(m.a)),h('td',{},short(m.b)),h('td',{},m.winner==='A'?short(m.a):m.winner==='B'?short(m.b):m.winner),h('td',{},trunc(m.reasoning,200)))))),
+  h('div',{class:'hint'},'Note: win/loss counts and Elo are shown as stored by Jnana. They do not exactly reproduce from the stored match log (the log appears incomplete), so no Elo trajectory is drawn.'))}
+ if(sub==='claims'){const cl=claims;v.append(h('div',{class:'card'},h('h3',{},`Claim ledger flow ${''}`,h('small',{},`${cl.length} claims filed by validators · ${nLedger} reached the ledger · ${nDrop} accepted by the reviewer but dropped by reconcile (source mismatch)`)),h('table',{},h('tr',{},h('th',{},'round'),h('th',{},'hyp'),h('th',{},'stance'),h('th',{},'claim'),h('th',{},'reviewer'),h('th',{},'outcome')),cl.map(c=>h('tr',{},h('td',{},c.round),h('td',{},short(c.hid)),h('td',{},badge(c.stance||'?',c.stance==='supports'?'supports':c.stance==='contradicts'?'contradicts':'unverifiable')),h('td',{title:c.source},trunc(c.claim,230)),h('td',{},c.verdict?badge(c.verdict,c.verdict==='accepted'?'ledger':'rejected'):'–'),h('td',{},badge(c.status==='ledger'?'in ledger':c.status==='dropped'?'dropped by reconcile':c.status,c.status)))))))}
+ if(sub==='rounds'){D.rounds.forEach(r=>v.append(h('div',{class:'card'},h('h3',{},`Round ${r.round}`),h('div',{class:'hint'},`ranked pool → top ${r.threads.length} validated`),
+  h('table',{},h('tr',{},h('th',{},'hyp'),h('th',{},'Elo'),h('th',{},'evidence rating'),h('th',{},'priority'),h('th',{},'recommended action'),h('th',{},'outcome')),r.steering.map(s=>{const t=r.threads.find(t=>t.hid===s.hypothesis_id);return h('tr',{style:'cursor:pointer',onclick:()=>selectHyp(s.hypothesis_id)},h('td',{},short(s.hypothesis_id)),h('td',{},s.elo),h('td',{},s.evidence_rating),h('td',{},s.priority),h('td',{},s.recommended_action),h('td',{},t?badge(t.outcome||'no report','blocked'):'–'))})),
+  h('details',{},h('summary',{},'Brief written by the reasoner for the next round'),h('div',{class:'pre',style:'max-height:420px'},r.brief||'')))))}
+ if(sub==='skills'){const ids=[...new Set(D.runs.map(r=>r.hid))],ks=['kg-typed-construction','kg-memory','diffusion','inverse-folding','folding','md-simulation'];v.append(h('div',{class:'card'},h('h3',{},'Skill use per hypothesis ',h('small',{},'(runs whose output files show the skill’s tool actually ran)')),h('table',{},h('tr',{},h('th',{},'hypothesis'),ks.map(k=>h('th',{},k)),h('th',{},'runs')),ids.map(id=>h('tr',{},h('td',{},short(id)),ks.map(k=>{const n=D.runs.filter(r=>r.hid===id&&r.skills.includes(k)).length;return h('td',{style:n?`background:${SK[k]}33;font-weight:600`:''},n||'')}),h('td',{},D.runs.filter(r=>r.hid===id).length)))),h('div',{class:'hint',style:'margin-top:6px'},'Detected from artifacts (RFD3 CIFs with diffused_index_map, MPNN seqs/*.fa, ESMFold2 metrics.tsv, MM-GBSA results).')))}}
+traceTab();
+if(location.hash.length>1&&['over','struct','md','kg','trace'].includes(location.hash.slice(1)))showTab(location.hash.slice(1));
+window.__ready=true;
+</script></body></html>

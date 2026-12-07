@@ -1,0 +1,5 @@
+#!/bin/bash
+# Launcher for kgtool.py. Follows symlinks (setup.sh links it into $LOAM_SOFTWARE_ROOT/bin); uses the shared venv under $LOAM_SOFTWARE_ROOT.
+D="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"; ROOT="${LOAM_SOFTWARE_ROOT:-$HOME/.local/share/loam}"; PY="$ROOT/kg-memory-system/.venv/bin/python"
+[ -x "$PY" ] || { echo "{\"error\": \"not set up: run $D/setup.sh\"}"; exit 2; }
+exec "$PY" "$D/kgtool.py" "$@"
