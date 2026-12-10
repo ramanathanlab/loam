@@ -24,6 +24,9 @@ integer) before starting Python. Never write into `/flare/FRAME-IDP/msinclair/so
 | Near-DFT energies, forces, geometry opt, MD | `uma` | use `batch` mode or Nitro, not `default` |
 | Enzyme reaction mechanism / reaction-flooding workflow | `reactra` | |
 | Codon or protein LM embeddings, SAE features | `genslm-esm` | use `venvs/aurora` |
+| Build a cited literature knowledge graph for the campaign (typed, quote-backed edges) | `kg-typed-construction` | |
+| Recall or retrieve from that graph, record an insight | `kg-memory` | |
+| Dashboard of a finished campaign (3D structures, MD, knowledge graph, agent trace) | `visualization` | |
 
 ## Typical pipelines
 
@@ -33,6 +36,8 @@ integer) before starting Python. Never write into `/flare/FRAME-IDP/msinclair/so
 - **Redesign an existing protein:** `proteinmpnn` (fixed positions) → `esmfold2`/`boltz` (check fold).
 - **Ligand complex:** `boltz` (pose + affinity) or `esmfold2` → `molecular-simulations`
   (`ComplexBuilder` MD) → `uma` (local energetics) or `reactra` (reaction).
+- **Literature-grounded campaign:** `kg-typed-construction` (first stage) → `kg-memory` (query before
+  each design decision) → the design pipeline above → `visualization` (review the finished run).
 
 ## Tool cards
 
@@ -51,6 +56,9 @@ integer) before starting Python. Never write into `/flare/FRAME-IDP/msinclair/so
 | `uma` | ASE Atoms → energy/forces/relaxed geometry | 1 XPU |
 | `reactra` | YAML + .mech → staged reaction workflow | CPU (plan), XPU (run) |
 | `genslm-esm` | codon/AA sequences → embeddings, SAE features | 1 XPU |
+| `kg-typed-construction` | PubMed queries → typed triples with quotes and stance (graph JSONL) | CPU (+ LLM endpoint) |
+| `kg-memory` | entity or hypothesis text → cited subgraph, ranked nodes | CPU |
+| `visualization` | Loam experiment dir → `dashboard.html`, PyMOL renders | CPU |
 
 ## Don't use for
 
