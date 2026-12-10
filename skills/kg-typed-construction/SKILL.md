@@ -5,7 +5,7 @@ description: >-
   searches (specific mechanistic relations, every edge carrying a verbatim quote, PMID and a supports/refutes stance), connect
   papers through shared concepts, and report coverage gaps. Use at the START of a campaign, or whenever a decision (target,
   mechanism, modality, known failure modes, prior art) needs grounding in the literature, before designing or testing. The graph
-  is shared by all hypotheses of a campaign and persists across rounds; query it afterwards with the kg-memory skill and view it
+  is shared by all hypotheses of a campaign and persists across rounds; `recall` its cited neighbourhoods afterwards, and view it
   in the visualization dashboard. Needs network access and the LLM endpoint (LOAM_API_KEY).
 systems: all
 ---
@@ -132,4 +132,4 @@ report `blocked` and say so (do not search the filesystem or install anything). 
 
 `scripts/kgtool.py` loads the repo's Hermes plugin class with stand-ins for three Hermes symbols (`agent.memory_provider.MemoryProvider`, `tools.registry.tool_error`,
 `hermes_constants.get_hermes_home`); the repo is never modified.
-Europe PMC/PubMed calls can time out intermittently: re-issue. Cross-references: **kg-memory** (retrieval, insights, diffusion operators), **visualization** (3D graph tab), and the design skills (use the graph to ground choices; cite PMIDs).
+Europe PMC/PubMed calls can time out intermittently: re-issue. Cross-references: **visualization** (3D graph tab), and the design skills (use the graph to ground choices; cite PMIDs).

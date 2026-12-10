@@ -51,6 +51,24 @@ def load_atoms(path):
     return a[(a.element != "H") & bs.filter_amino_acids(a)]
 
 
+# Tool names are read off the path, never assumed: a dashboard that labels a Chai-1
+# fold "ESMFold2" is worse than one that says "folded complex". Longest match wins so
+# "rfd4" does not shadow "rfdiffusion3".
+STRUCTURE_TOOLS = (
+    "rfdiffusion3", "rfd4-proteina", "proteina", "esmfold2", "protenix",
+    "boltz", "chai-1", "chai", "rfd4", "proteinmpnn",
+)
+
+
+def structure_kind(path, default):
+    """Label a structure by the tool whose name appears in its path; else stay generic."""
+    hay = str(path).lower()
+    hits = [t for t in STRUCTURE_TOOLS if t in hay]
+    if not hits:
+        return default
+    return f"{max(hits, key=len)} {default}"
+
+
 def to_pdb_text(a):
     import io
 
@@ -221,8 +239,10 @@ def collect(root, outjson):
     root = os.path.abspath(root)
     D = {"root": root}
     # ---------------- jnana / tournament
-    jn = j(f"{root}/state/jnana.json")
-    hyps = jn["hypotheses"]
+    # A campaign dir with no tournament state has no hypotheses recorded yet: skip the
+    # section rather than killing the whole collect (cf. collect_kg, which returns None).
+    jnp = f"{root}/state/jnana.json"
+    hyps = j(jnp)["hypotheses"] if os.path.exists(jnp) else []
     validated = {os.path.basename(p) for p in glob.glob(f"{root}/state/hypotheses/*")}
     rounds = []
     for p in sorted(glob.glob(f"{root}/state/rounds/round-*.json")):
@@ -526,7 +546,7 @@ def collect(root, outjson):
             "pdb": to_pdb_text(a),
             "binder": binder,
             "title": r["name"],
-            "kind": "ESMFold2 complex",
+            "kind": structure_kind(r["cif"], "folded complex"),
             "iface_binder": hb,
             "iface_target": ht,
         }
@@ -552,7 +572,7 @@ def collect(root, outjson):
                 "pdb": to_pdb_text(a),
                 "binder": chains[0],
                 "title": os.path.basename(p)[:-7],
-                "kind": "RFDiffusion3 backbone",
+                "kind": structure_kind(p, "diffused backbone"),
                 "iface_binder": hb,
                 "iface_target": ht,
             }
