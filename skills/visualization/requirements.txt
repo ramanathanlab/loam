@@ -1,4 +1,10 @@
 numpy>=1.24
 biotite>=1.0
 mdtraj>=1.9
-pymol-open-source>=3.0
+# Prerelease-inclusive on purpose: PyPI ships no stable pymol-open-source at all --
+# only 3.2.0a0 and 3.2.0a0.post5859. pip >= 26 quietly installs a prerelease when
+# nothing stable satisfies the pin, but pip 25 (what `python3 -m venv` gives on
+# Aurora) refuses, so a bare ">=3.0" aborted setup.sh there with "No matching
+# distribution found" and set -e killed the whole install. Naming a prerelease in
+# the specifier makes every pip accept one.
+pymol-open-source>=3.0a0
