@@ -48,7 +48,7 @@ details{margin:6px 0}summary{cursor:pointer;color:var(--ink2);font-size:12.5px}.
 <script>
 const D=DATA.D,S=DATA.S,RND=DATA.RENDERS||{};
 const C={blue:'#2a78d6',orange:'#eb6834',aqua:'#1baf7a',yellow:'#eda100',violet:'#6250d6',grey:'#b9b8b2',ink2:'#52514e'};
-const SK={'diffusion':C.blue,'inverse-folding':C.orange,'folding':C.aqua,'md-simulation':C.yellow,'kg-typed-construction':C.violet,'kg-memory':'#e87ba4','data':'#8d8c86','analysis':'#d3d2cc'};
+const SK={'diffusion':C.blue,'inverse-folding':C.orange,'folding':C.aqua,'md-simulation':C.yellow,'kg-typed-construction':C.violet,'data':'#8d8c86','analysis':'#d3d2cc'};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x==='html')e.innerHTML=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v!==null&&v!==undefined)e.setAttribute(x,v)}for(const c of k.flat())if(c!==null&&c!==undefined)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const NS='http://www.w3.org/2000/svg';function sv(t,a={},...k){const e=document.createElementNS(NS,t);for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v)}for(const c of k.flat())if(c!==null&&c!==undefined)e.append(c.nodeType?c:document.createTextNode(c));return e}
@@ -72,11 +72,11 @@ const claims=D.rounds.flatMap(r=>r.threads.flatMap(t=>t.claims.map(c=>({...c,hid
 const nLedger=claims.filter(c=>c.status==='ledger').length,nDrop=claims.filter(c=>c.status==='dropped').length;
 const best=D.candidates[0];
 (function overview(){const el=$('#t-over');
- const k=[[D.hypotheses.length,`hypotheses (${D.hypotheses.filter(x=>x.validated).length} validated)`],[D.runs.length,`code-generator runs (${D.runs.filter(r=>r.state!=='executed').length} failed)`],[D.counts.designs,'RFDiffusion3 backbones'],[D.counts.mpnn_seqs,'ProteinMPNN sequences'],[D.counts.folds,'ESMFold2 complexes'],[D.counts.md,'MD + MM-GBSA runs'],[best?best.ipTM.toFixed(2):'–','best ipTM'],[`${nLedger}/${claims.length}`,'claims in ledger']].concat(D.kg&&D.kg.graphs.length?[[D.kg.graphs.reduce((a,g)=>a+g.papers,0),'KG literature papers'],[D.kg.graphs.reduce((a,g)=>a+g.edges,0),'KG edges (typed + concepts)']]:[]);
+ const k=[[D.hypotheses.length,`hypotheses (${D.hypotheses.filter(x=>x.validated).length} validated)`],[D.runs.length,`code-generator runs (${D.runs.filter(r=>r.state!=='executed').length} failed)`],[D.counts.designs,'diffused backbones'],[D.counts.mpnn_seqs,'ProteinMPNN sequences'],[D.counts.folds,'folded complexes'],[D.counts.md,'MD + MM-GBSA runs'],[best?best.ipTM.toFixed(2):'–','best ipTM'],[`${nLedger}/${claims.length}`,'claims in ledger']].concat(D.kg&&D.kg.graphs.length?[[D.kg.graphs.reduce((a,g)=>a+g.papers,0),'KG literature papers'],[D.kg.graphs.reduce((a,g)=>a+g.edges,0),'KG edges (typed + concepts)']]:[]);
  el.append(h('div',{class:'kpis'},k.map(([a,b])=>h('div',{class:'kpi'},h('b',{},a),h('span',{},b)))));
  const g=h('div',{class:'grid2'});el.append(g);
  /* funnel */
- const f=[['Hypotheses',D.hypotheses.length,'#8d8c86']].concat(D.kg&&D.kg.graphs.length?[['KG papers',D.kg.graphs.reduce((a,g)=>a+g.papers,0),C.violet],['KG edges',D.kg.graphs.reduce((a,g)=>a+g.edges,0),'#e87ba4']]:[]).concat([['RFD3 backbones',D.counts.designs,C.blue],['MPNN sequences',D.counts.mpnn_seqs,C.orange],['ESMFold2 complexes',D.counts.folds,C.aqua],['MD + MM-GBSA',D.counts.md,C.yellow]]);
+ const f=[['Hypotheses',D.hypotheses.length,'#8d8c86']].concat(D.kg&&D.kg.graphs.length?[['KG papers',D.kg.graphs.reduce((a,g)=>a+g.papers,0),C.violet],['KG edges',D.kg.graphs.reduce((a,g)=>a+g.edges,0),'#e87ba4']]:[]).concat([['diffused backbones',D.counts.designs,C.blue],['MPNN sequences',D.counts.mpnn_seqs,C.orange],['folded complexes',D.counts.folds,C.aqua],['MD + MM-GBSA',D.counts.md,C.yellow]]);
  const W=560,rowh=34,mx=Math.log10(Math.max(...f.map(x=>x[1]))+1);const s1=sv('svg',{viewBox:`0 0 ${W} ${f.length*rowh+8}`,width:'100%'});
  f.forEach(([n,v,c],i)=>{const w=Math.max(4,(Math.log10(v+1)/mx)*(W-230));const y=i*rowh+4;s1.append(sv('text',{x:0,y:y+19,class:'lab'},n));const r=sv('rect',{x:140,y,width:w,height:24,rx:4,fill:c});hov(r,`${n}: ${v}`);s1.append(r,sv('text',{x:146+w,y:y+17,class:'lab',style:'font-weight:600'},v))});
  g.append(h('div',{class:'card'},h('h3',{},'Design funnel ',h('small',{},'(log scale; counts of real artifacts)')),s1));
@@ -105,10 +105,10 @@ const best=D.candidates[0];
 let viewer=null,curSid=null,style={color:'chain',iface:true,tsticks:false,surface:false,spin:false},showImg=false;
 function pickStruct(sid){curSid=sid;$$('#slist .item').forEach(i=>{const on=i.dataset.sid===sid;i.classList.toggle('on',on);if(on)i.scrollIntoView({block:'nearest'})});drawStruct()}
 (function structures(){const el=$('#t-struct');
- const items=[];D.candidates.filter(c=>c.sid).forEach(c=>items.push({sid:c.sid,kind:'ESMFold2 complex',name:sn(c.name),sub:`ipTM ${c.ipTM.toFixed(2)} · pLDDT ${c.pLDDT.toFixed(2)} · ${c.binder_len} aa binder · ${c.n_iface} interface res · hyp ${c.hid?short(c.hid):''}`,frac:c.ipTM}));
- D.designs.forEach(d=>items.push({sid:d.sid,kind:'RFDiffusion3 backbone',name:sn(d.name),sub:`${d.binder_len} aa binder · ${d.n_iface} interface res · hyp ${short(d.hid)} (${d.n} designs)`,frac:null}));
+ const items=[];D.candidates.filter(c=>c.sid).forEach(c=>items.push({sid:c.sid,kind:(S[c.sid]&&S[c.sid].kind)||'folded complex',name:sn(c.name),sub:`ipTM ${c.ipTM.toFixed(2)} · pLDDT ${c.pLDDT.toFixed(2)} · ${c.binder_len} aa binder · ${c.n_iface} interface res · hyp ${c.hid?short(c.hid):''}`,frac:c.ipTM}));
+ D.designs.forEach(d=>items.push({sid:d.sid,kind:(S[d.sid]&&S[d.sid].kind)||'diffused backbone',name:sn(d.name),sub:`${d.binder_len} aa binder · ${d.n_iface} interface res · hyp ${short(d.hid)} (${d.n} designs)`,frac:null}));
  D.md.forEach(m=>items.push({sid:m.sid,kind:'MD trajectory',name:m.name,sub:`${S[m.sid].frames} frames · RMSD ${m.rmsd_mean.toFixed(2)} Å`,frac:null}));
- const list=h('div',{class:'side card',id:'slist'});['ESMFold2 complex','RFDiffusion3 backbone','MD trajectory'].forEach(k=>{list.append(h('div',{class:'sect'},{'ESMFold2 complex':'ESMFold2 complexes','RFDiffusion3 backbone':'RFDiffusion3 backbones','MD trajectory':'MD trajectories'}[k]));items.filter(i=>i.kind===k).forEach(i=>list.append(h('div',{class:'item','data-sid':i.sid,onclick:()=>pickStruct(i.sid)},h('div',{},i.name),h('small',{},i.sub),i.frac!==null?h('div',{class:'bar'},h('i',{style:`width:${i.frac*100}%`})):null)))});
+ const list=h('div',{class:'side card',id:'slist'});[...new Set(items.map(i=>i.kind))].sort((a,b)=>(a==='MD trajectory')-(b==='MD trajectory')||a.localeCompare(b)).forEach(k=>{list.append(h('div',{class:'sect'},k));items.filter(i=>i.kind===k).forEach(i=>list.append(h('div',{class:'item','data-sid':i.sid,onclick:()=>pickStruct(i.sid)},h('div',{},i.name),h('small',{},i.sub),i.frac!==null?h('div',{class:'bar'},h('i',{style:`width:${i.frac*100}%`})):null)))});
  const stage=h('div',{class:'stage'},h('div',{class:'card'},h('h3',{id:'stitle'},''),h('div',{class:'ctl',id:'sctl'}),h('div',{id:'viewer'}),h('div',{id:'simg',class:'imgs'}),h('div',{id:'sinfo',class:'hint',style:'margin-top:8px'})));
  el.append(h('div',{class:'row'},list,stage));
  const ctl=$('#sctl');const mk=(t,fn,id)=>{const b=h('button',{id,onclick:()=>fn(b)},t);ctl.append(b);return b};
@@ -120,7 +120,7 @@ function pickStruct(sid){curSid=sid;$$('#slist .item').forEach(i=>{const on=i.da
  mk('PyMOL ray-traced view',b=>{showImg=!showImg;b.classList.toggle('on',showImg);drawStruct()},'bimg');
  mk('reset view',()=>{viewer.zoomTo();viewer.render()});
  viewer=$3Dmol.createViewer($('#viewer'),{backgroundColor:'white'});
- const first=items.find(i=>i.kind==='ESMFold2 complex')||items[0];if(first)pickStruct(first.sid);
+ const first=items.find(i=>i.kind!=='MD trajectory')||items[0];if(first)pickStruct(first.sid);
 })();
 function drawStruct(){const s=S[curSid];if(!s)return;const tgtCh=s.target;const b=s.binder;
  $('#stitle').textContent=`${s.title} — ${s.kind}`;viewer.removeAllModels();viewer.removeAllSurfaces();viewer.spin(false);
@@ -215,7 +215,7 @@ function timeline(){const lanes=[...new Set(D.runs.map(r=>r.hid))].map(id=>H[id]
  lanes.forEach((x,i)=>{const y=top+i*rh;s.append(sv('rect',{x:0,y:y-2,width:Wt,height:rh-4,fill:i%2?'#fafaf8':'#f5f4f0',opacity:.7}));const lab=sv('text',{x:4,y:y+18,class:'lab',style:'cursor:pointer;font-weight:600',onclick:()=>selectHyp(x.id)},`${x.short} · R${x.round}`);hov(lab,x.summary);s.append(lab);
   D.runs.filter(r=>r.hid===x.id).forEach(r=>{const x0=X(r.opened),w=Math.max(4,X(r.closed||r.opened)-x0);const rc=sv('rect',{x:x0,y:y+2,width:w,height:rh-10,rx:4,fill:SK[r.kind]||'#999',stroke:r.state==='executed'?'#fff':C.red,'stroke-width':r.state==='executed'?1:2.5,style:'cursor:pointer',onclick:()=>selectRun(r)});hov(rc,`${r.id} · ${r.kind}${r.skills.length?' ('+r.skills.join('+')+')':''}\n${dur(r).toFixed(1)} min · ${r.state}\n${trunc(r.instruction,160)}`);s.append(rc);if(w>34)s.append(sv('text',{x:x0+4,y:y+18,class:'lab',style:'fill:#fff;pointer-events:none;font-size:10px'},r.id.slice(5)))})});
  return s}
-const SKILLS_LEG=[['diffusion','RFDiffusion3'],['inverse-folding','ProteinMPNN'],['folding','ESMFold2'],['md-simulation','AmberTools+OpenMM'],['kg-typed-construction','KG literature extraction'],['kg-memory','KG retrieval / memory'],['data','data prep'],['analysis','analysis / checks']];
+const SKILLS_LEG=[['diffusion','backbone diffusion'],['inverse-folding','sequence design'],['folding','structure prediction'],['md-simulation','AmberTools+OpenMM'],['kg-typed-construction','KG literature extraction'],['data','data prep'],['analysis','analysis / checks']];
 let sub='tour';
 function traceTab(){const el=$('#t-trace');el.innerHTML='';
  el.append(h('div',{class:'row',style:'align-items:flex-start'},h('div',{class:'stage'},
@@ -230,7 +230,7 @@ function subView(){const v=$('#subview');v.innerHTML='';
  if(sub==='rounds'){D.rounds.forEach(r=>v.append(h('div',{class:'card'},h('h3',{},`Round ${r.round}`),h('div',{class:'hint'},`ranked pool → top ${r.threads.length} validated`),
   h('table',{},h('tr',{},h('th',{},'hyp'),h('th',{},'Elo'),h('th',{},'evidence rating'),h('th',{},'priority'),h('th',{},'recommended action'),h('th',{},'outcome')),r.steering.map(s=>{const t=r.threads.find(t=>t.hid===s.hypothesis_id);return h('tr',{style:'cursor:pointer',onclick:()=>selectHyp(s.hypothesis_id)},h('td',{},short(s.hypothesis_id)),h('td',{},s.elo),h('td',{},s.evidence_rating),h('td',{},s.priority),h('td',{},s.recommended_action),h('td',{},t?badge(t.outcome||'no report','blocked'):'–'))})),
   h('details',{},h('summary',{},'Brief written by the reasoner for the next round'),h('div',{class:'pre',style:'max-height:420px'},r.brief||'')))))}
- if(sub==='skills'){const ids=[...new Set(D.runs.map(r=>r.hid))],ks=['kg-typed-construction','kg-memory','diffusion','inverse-folding','folding','md-simulation'];v.append(h('div',{class:'card'},h('h3',{},'Skill use per hypothesis ',h('small',{},'(runs whose output files show the skill’s tool actually ran)')),h('table',{},h('tr',{},h('th',{},'hypothesis'),ks.map(k=>h('th',{},k)),h('th',{},'runs')),ids.map(id=>h('tr',{},h('td',{},short(id)),ks.map(k=>{const n=D.runs.filter(r=>r.hid===id&&r.skills.includes(k)).length;return h('td',{style:n?`background:${SK[k]}33;font-weight:600`:''},n||'')}),h('td',{},D.runs.filter(r=>r.hid===id).length)))),h('div',{class:'hint',style:'margin-top:6px'},'Detected from artifacts (RFD3 CIFs with diffused_index_map, MPNN seqs/*.fa, ESMFold2 metrics.tsv, MM-GBSA results).')))}}
+ if(sub==='skills'){const ids=[...new Set(D.runs.map(r=>r.hid))],ks=['kg-typed-construction','diffusion','inverse-folding','folding','md-simulation'];v.append(h('div',{class:'card'},h('h3',{},'Skill use per hypothesis ',h('small',{},'(runs whose output files show the skill’s tool actually ran)')),h('table',{},h('tr',{},h('th',{},'hypothesis'),ks.map(k=>h('th',{},k)),h('th',{},'runs')),ids.map(id=>h('tr',{},h('td',{},short(id)),ks.map(k=>{const n=D.runs.filter(r=>r.hid===id&&r.skills.includes(k)).length;return h('td',{style:n?`background:${SK[k]}33;font-weight:600`:''},n||'')}),h('td',{},D.runs.filter(r=>r.hid===id).length)))),h('div',{class:'hint',style:'margin-top:6px'},'Detected from artifacts (diffused CIFs with diffused_index_map, seqs/*.fa, fold metrics.tsv, MM-GBSA results).')))}}
 traceTab();
 if(location.hash.length>1&&['over','struct','md','kg','trace'].includes(location.hash.slice(1)))showTab(location.hash.slice(1));
 window.__ready=true;
