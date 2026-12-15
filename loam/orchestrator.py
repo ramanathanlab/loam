@@ -17,7 +17,7 @@ import json
 import logging
 from pathlib import Path
 
-from . import execution, reconcile, skills, steering
+from . import execution, kg_context, reconcile, skills, steering
 from .agents import Agents, build
 from .config import Config
 from .execution import Deps
@@ -81,8 +81,16 @@ class Campaign:
         brief = json.loads(previous[1].read_text())['brief']['tournament_brief'] if previous else ''
         reconcile.drop_round(self.ledger, n)  # leftovers from a crashed attempt at this round
 
+        # Literature context for generation, when the campaign has a knowledge graph. Retrieved by
+        # the orchestrator, never by an agent: see loam/kg_context.py. Degrades to '' on any
+        # failure, so a round is never lost to an advisory query.
+        context, kg_record = ('', None)
+        if self.cfg.knowledge_graph is not None:
+            context, kg_record = await kg_context.retrieve(
+                self.cfg.knowledge_graph, self.cfg.goal_text(), brief)
+
         log.info('round %d: tournament', n)
-        ranked = await self.rank(initial=not completed, brief=brief)
+        ranked = await self.rank(initial=not completed, brief=brief, context=context)
         log.info('round %d: validating %d hypotheses', n, len(ranked))
         gate = asyncio.Semaphore(self.cfg.concurrency)
         threads = await asyncio.gather(*(self.validate(n, h, gate) for h in ranked))
@@ -92,17 +100,25 @@ class Campaign:
         new_brief = await self.synthesize(threads, table, brief, n)
         record = {'round': n, 'rankings': [h.model_dump() for h in ranked], 'threads': threads,
                   'steering': table, 'brief': new_brief}
+        if kg_record is not None:
+            # Recorded so a KG-seeded round can be told apart from an unseeded one afterwards --
+            # without this the campaign cannot answer whether the graph helped.
+            record['knowledge_graph'] = kg_record
         path = self.rounds_dir / f'round-{n:03d}.json'
         write_json(path, record)
         await self.retain(record)
         log.info('round %d: done -> %s', n, path)
         return record
 
-    async def rank(self, *, initial: bool, brief: str) -> list[Hypothesis]:
-        """Run the tournament; if Jnana fails, validate the pool's current top_k by Elo instead."""
+    async def rank(self, *, initial: bool, brief: str, context: str = '') -> list[Hypothesis]:
+        """Run the tournament; if Jnana fails, validate the pool's current top_k by Elo instead.
+
+        `context` is appended to the goal, not to the brief: the brief is the reasoner's channel
+        between rounds, and overwriting it would cost the campaign its steering.
+        """
         try:
             ranked = await asyncio.to_thread(
-                self.tournament.run, self.cfg.goal_text(), initial=initial, brief=brief)
+                self.tournament.run, self.cfg.goal_text() + context, initial=initial, brief=brief)
             ranked = ranked or self.tournament.top()
         except GenerationTimedOut:
             raise  # generation workers may still own the state; this round must stop here
