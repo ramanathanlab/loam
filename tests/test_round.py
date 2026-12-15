@@ -954,6 +954,20 @@ def test_owned_artifact_resolves_outputs_batches_and_locators(tmp_path):
         assert _owned_artifact(f'outputs/r001-01/result.json{suffix}', ws) == want, suffix
     # ...without eating filenames that merely look like locators
     assert _owned_artifact('outputs/r001-01/line_counts.json', ws) is not None
+    # ...and with a reviewer's PROSE annotation appended. Measured 2026-12-15 on a
+    # live Aurora run: a validator cited `...evidence.md (quoting UniProtKB Q13686,
+    # https://www.uniprot.org/...)` and all 5 of its claims were dropped as a source
+    # mismatch against a review_ref naming the same file. The giveaway in the log was
+    # `https:/` with one slash -- normpath had collapsed it, proving the annotation
+    # was being carried INTO the path.
+    for suffix in (' (quoting UniProtKB Q13686, https://www.uniprot.org/uniprotkb/Q13686)',
+                   ' (lines 2-5 of the table)', ' (see header)'):
+        assert _owned_artifact(f'outputs/r001-01/result.json{suffix}', ws) == want, suffix
+    # ...without eating parentheses that are part of the filename itself
+    assert _owned_artifact('outputs/r001-01/result (1).json', ws) == (
+        'r001-01', 'outputs/r001-01/result (1).json')
+    assert _owned_artifact('outputs/r001-01/notes(draft)', ws) == (
+        'r001-01', 'outputs/r001-01/notes(draft)')
 
     # a batch the run recorded, living OUTSIDE the workspace under base_dir
     owned_batch = _owned_artifact('/base/batches/b-abc123/run_01/out.cif', ws)

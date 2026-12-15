@@ -45,10 +45,28 @@ _LINE_LOCATOR = re.compile(
 )
 
 
+#: A prose note a reviewer appends to say WHAT it checked: `evidence.md (quoting
+#: UniProtKB Q13686, https://...)`. Stripped for the same reason as a line locator:
+#: the claim cites the artifact while the annotation describes it, and the two
+#: spellings of the same file must still compare equal.
+#:
+#: Measured 2026-12-15 on a live Aurora round: a validator annotated its source this
+#: way and all 5 of its claims were dropped as a source mismatch against a review that
+#: named the very same file. The log gave it away by printing `https:/` with a single
+#: slash -- `posixpath.normpath` had collapsed it, which only happens if the
+#: annotation is being carried INTO the path.
+#:
+#: Requires whitespace inside the parentheses, so that a filename's own parenthetical
+#: (`result (1).json`, `notes(draft)`) is never eaten: an annotation is prose, a
+#: disambiguating suffix is not.
+_ANNOTATION = re.compile(r'\s*\([^()]*\s[^()]*\)\s*$')
+
+
 def _strip_line_locator(path: str) -> str:
-    """Remove trailing line locators. Looped: `.json lines 2-3:12` needs two passes."""
+    """Remove trailing locators and annotations. Looped, because they combine:
+    `.json lines 2-3:12` needs two passes, and so does `.json (see header) line 4`."""
     while True:
-        trimmed = _LINE_LOCATOR.sub('', path).strip()
+        trimmed = _ANNOTATION.sub('', _LINE_LOCATOR.sub('', path)).strip()
         if trimmed == path:
             return path
         path = trimmed
