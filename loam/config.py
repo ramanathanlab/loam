@@ -23,6 +23,7 @@ class ConfigModel(BaseModel):
 
 
 PositiveInt = Annotated[int, Field(gt=0)]
+NonNegativeInt = Annotated[int, Field(ge=0)]
 PositiveFloat = Annotated[float, Field(gt=0)]
 NonEmptyStr = Annotated[str, Field(min_length=1)]
 
@@ -411,6 +412,52 @@ class MemoryConfig(ConfigModel):
         return self.instance or 'loam-memory'
 
 
+class KnowledgeGraphConfig(ConfigModel):
+    """Optional literature context for hypothesis generation. Absent: nothing changes.
+
+    READ ONLY: loam queries the graph and never writes to it, so a graph is an input to a campaign
+    and never an output of one. Build it before the campaign; see the kg-typed-construction skill.
+    Only literature-sourced edges reach a prompt. See loam/kg_context.py for why selection is
+    stance-stratified rather than the retriever's own top-k.
+    """
+
+    graph: NonEmptyStr                     # graph name in the store, normally the campaign slug
+    home: Path                             # the store (KG_HOME): holds graphs/, papers/, audit.jsonl
+    launcher: Path | None = None           # default: $LOAM_SOFTWARE_ROOT/bin/kg-typed-construction
+    hops: PositiveInt = 1                  # neighbourhood radius around the matched nodes
+    max_edges: PositiveInt = 20            # edges in the injected block, refutations included
+    min_refutations: NonNegativeInt = 6    # slots reserved for dissent before supports fill the rest
+    oversample: PositiveInt = 150          # edges asked of the retriever before filtering
+    quote_chars: PositiveInt = 240         # per-edge verbatim quote cap
+    timeout: PositiveFloat = 180.0         # one retrieval
+
+    @model_validator(mode='after')
+    def validate_knowledge_graph(self):
+        if self.min_refutations > self.max_edges:
+            raise ValueError('knowledge_graph.min_refutations cannot exceed max_edges')
+        if self.oversample < self.max_edges:
+            raise ValueError('knowledge_graph.oversample must be at least max_edges')
+        return self
+
+    @property
+    def launcher_path(self) -> Path:
+        if self.launcher is not None:
+            return self.launcher
+        root = os.environ.get('LOAM_SOFTWARE_ROOT') or Path.home() / '.local' / 'share' / 'loam'
+        return Path(root) / 'bin' / 'kg-typed-construction'
+
+    @property
+    def graph_path(self) -> Path:
+        return self.home / 'graphs' / f'{self.graph}.jsonl'
+
+    @property
+    def scratch_path(self) -> Path:
+        """cwd for the retriever: it writes a full copy of every result to ./kg_outputs."""
+        path = self.home / 'recall'
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+
 class Config(ConfigModel):
     goal: str                    # path to a markdown goal file, or the goal text itself
     rules: list[Path] = []       # optional campaign rule files, appended to every agent's instructions
@@ -431,6 +478,7 @@ class Config(ConfigModel):
     rate_limits: RateLimits = RateLimits()  # shared per-endpoint gate on every agent and Jnana model request
     memory: MemoryConfig | None = None   # cross-campaign lessons; see MemoryConfig
     site_profile: NonEmptyStr | None = None  # a Site profile's name; see `load`
+    knowledge_graph: KnowledgeGraphConfig | None = None  # literature context for generation; see KnowledgeGraphConfig
 
     @model_validator(mode='after')
     def validate_campaign(self):
