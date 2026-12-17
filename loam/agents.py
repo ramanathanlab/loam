@@ -44,7 +44,9 @@ def read_skill(ctx: RunContext[Deps], name: str, file: str | None = None) -> str
     # been guesswork. One line per read is also the labelled dataset any
     # selection-quality measurement (or reward model) would need.
     try:
-        import json as _json, os as _os, time as _time
+        import json as _json
+        import os as _os
+        import time as _time
         path = _os.environ.get('LOAM_SKILL_AUDIT')
         if not path:
             return result

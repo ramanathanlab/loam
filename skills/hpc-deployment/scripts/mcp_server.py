@@ -75,7 +75,9 @@ def _add_tolerant(server: FastMCP, fn) -> None:
         # dataset any skill-compliance measurement needs.
         def _audit(outcome: str, detail: str = '') -> None:
             try:
-                import json as _json, time as _time, os as _os
+                import json as _json
+                import os as _os
+                import time as _time
                 line = _json.dumps({'t': _time.strftime('%H:%M:%S'), 'tool': getattr(fn, '__name__', '?'),
                                     'args': {k: str(v)[:200] for k, v in kwargs.items()},
                                     'outcome': outcome, 'detail': detail[:300]}, default=str)
