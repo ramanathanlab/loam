@@ -101,6 +101,22 @@ before fanning out. **Ready-made benchmark inputs** matched to this engine, guar
 `motif_scaffolding/`, `small_molecule_binder/`, `dna_binder/`, `rna/`. The input rules themselves
 are in [annotated-cif.md](annotated-cif.md).
 
+**`--target` will not take a raw PDB, despite the `<pdb>` in its usage line.** Observed
+2026-12-17 on Aurora (KRAS switch-I campaign, hypothesis `d11a082e`, run `r001-19`):
+passing `6XI7.pdb` straight through raised `ValueError: condition_spec inputs must be
+CIF ...` and the run produced nothing. Converting the structure to CIF with atomworks
+first, then passing that, succeeded -- and the same campaign went on to generate 12
+backbones (`r001-25/rfd4.log`: `crunching... 12/12`) and 48 ProteinMPNN sequences off
+them. This matters because the structures you actually start from are PDBs: RCSB serves
+PDB, and pre-staged campaign inputs are `.pdb`. Convert FIRST; the usage line's `<pdb>`
+reads as though the wrapper handles it for you, and it does not.
+
+Verify the converted file before fanning out, with gemmi: the r001-19 read-back showed
+1405 atom rows, one HETATM sentinel row carrying the binder-length label, and
+`condition_hotspot_1_atom == True` on exactly the intended CA atoms (10 of them, resids
+25,26,29,31,33,36,37,38,39,40) -- a hotspot count that disagrees with what you asked for
+means the annotation silently missed, which a smoke row will not catch.
+
 ## Arguments (what the wrapper passes to the adapter)
 
 `python -m idea.engines.rfd4_persistent --plan <plan.json> --output <dir> --device 0`
