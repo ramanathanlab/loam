@@ -44,8 +44,13 @@ def _add_tolerant(server: FastMCP, fn) -> None:
     rejecting the whole call.
 
     Weak models hallucinate extra kwargs, and FastMCP's additionalProperties:false
-    would reject the whole call. Required args and types are still enforced; only
-    undeclared extras are stripped before calling.
+    would reject the whole call. Undeclared extras are stripped before calling.
+
+    Required args are NOT enforced by the schema here: setting
+    additionalProperties:true and filtering by name means a model that misnames a
+    required parameter has it stripped, and the call arrives short an argument.
+    That case is caught below and answered with the accepted argument names
+    rather than a bare TypeError, so the model can correct itself.
     """
     tool = _Tool.from_function(fn)
     try:
@@ -53,11 +58,61 @@ def _add_tolerant(server: FastMCP, fn) -> None:
             tool.parameters["additionalProperties"] = True
     except Exception:
         pass
-    valid = set(_inspect.signature(fn).parameters)
+    sig = _inspect.signature(fn)
+    valid = set(sig.parameters)
+    needed = [name for name, p in sig.parameters.items()
+              if p.default is _inspect.Parameter.empty
+              and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
     orig = tool.fn
 
     async def _tolerant(*args, **kwargs):
-        return await orig(*args, **{k: v for k, v in kwargs.items() if k in valid})
+        kept = {k: v for k, v in kwargs.items() if k in valid}
+        # Record every call: tool, arguments, outcome. Without this the campaign
+        # log shows only "Error calling tool 'X'" with no arguments and no
+        # exception, so you cannot tell a wrong PATH from a wrong ARGUMENT NAME
+        # from a broken tool -- which blocked diagnosis for hours on 2026-12-17.
+        # It is also the only record of WHICH tool the model chose, i.e. the
+        # dataset any skill-compliance measurement needs.
+        def _audit(outcome: str, detail: str = '') -> None:
+            try:
+                import json as _json, time as _time, os as _os
+                line = _json.dumps({'t': _time.strftime('%H:%M:%S'), 'tool': getattr(fn, '__name__', '?'),
+                                    'args': {k: str(v)[:200] for k, v in kwargs.items()},
+                                    'outcome': outcome, 'detail': detail[:300]}, default=str)
+                path = _os.environ.get('HPC_TOOL_AUDIT')
+                if not path:
+                    return
+                with open(path, 'a') as fh:
+                    fh.write(line + '\n')
+            except Exception:  # auditing must never break a tool call
+                pass
+        # Dropping an unknown kwarg is the point of this wrapper, but dropping
+        # one that was the model's ATTEMPT at a required parameter used to leave
+        # the call short an argument, and the TypeError that followed named only
+        # the missing parameter -- the model never learned that the name it chose
+        # was wrong, so it retried the same way and then stopped using tools at
+        # all. Tell it what it sent, what was ignored, and what is required.
+        if not args:
+            absent = [n for n in needed if n not in kept]
+            if absent:
+                ignored = sorted(set(kwargs) - set(kept))
+                return {
+                    'error': 'missing required argument(s): ' + ', '.join(absent),
+                    'required_arguments': needed,
+                    'accepted_arguments': sorted(valid),
+                    'you_sent': sorted(kwargs),
+                    'ignored_because_not_an_argument': ignored,
+                    'hint': ('Use the exact argument names above. '
+                             + (f'These were ignored: {ignored}. ' if ignored else '')
+                             + 'See the tool description for allowed values.'),
+                }
+        try:
+            result = await orig(*args, **kept)
+        except Exception as exc:
+            _audit('error', f'{type(exc).__name__}: {exc}')
+            raise
+        _audit('ok')
+        return result
 
     tool.fn = _tolerant
     server.add_tool(tool)
