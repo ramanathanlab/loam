@@ -37,7 +37,26 @@ class Agents:
 
 def read_skill(ctx: RunContext[Deps], name: str, file: str | None = None) -> str:
     """Read a skill's SKILL.md, or one of its bundled files (e.g. 'scripts/run.py')."""
-    return skills.read(ctx.deps.skills, name, file)
+    result = skills.read(ctx.deps.skills, name, file)
+    # Audit which cards the agent actually opens. Without this there is no way to
+    # tell "the skill was wrong" from "the skill was never read": the campaign log
+    # records neither model reasoning nor tool arguments, so skill compliance has
+    # been guesswork. One line per read is also the labelled dataset any
+    # selection-quality measurement (or reward model) would need.
+    try:
+        import json as _json, os as _os, time as _time
+        path = _os.environ.get('LOAM_SKILL_AUDIT')
+        if not path:
+            return result
+        with open(path, 'a') as fh:
+            fh.write(_json.dumps({
+                't': _time.strftime('%H:%M:%S'), 'skill': name, 'file': file,
+                'found': not result.startswith('No skill named'),
+                'bytes': len(result),
+            }) + '\n')
+    except Exception:  # auditing must never break a skill read
+        pass
+    return result
 
 
 def build(cfg: Config) -> Agents:
